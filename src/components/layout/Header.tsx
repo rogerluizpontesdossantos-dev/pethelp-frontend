@@ -2,8 +2,9 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";
-import { Heart, Menu, X } from "lucide-react";
+import { Heart, Menu, X, LogOut, User } from "lucide-react";
 
 const links = [
   { label: "Início", href: "/" },
@@ -12,7 +13,12 @@ const links = [
 ];
 
 export default function Header() {
+  const { user, logout, isAuthenticated, loading } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+
+  if (loading) {
+    return null;
+  }
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#e9ebe5] bg-[#f8f8f4]/95 backdrop-blur-md">
@@ -39,18 +45,39 @@ export default function Header() {
         </nav>
 
         <div className="hidden items-center gap-3 md:flex">
-          <Link
-            href="/login"
-            className="rounded-full px-5 py-2.5 text-sm font-semibold text-[#245c46] transition hover:bg-[#e9f1e8]"
-          >
-            Entrar
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-full bg-[#245c46] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#194532]"
-          >
-            Criar conta
-          </Link>
+          {isAuthenticated ? (
+            <>
+              <Link
+                href="/dashboard"
+                className="rounded-full px-5 py-2.5 text-sm font-semibold text-[#245c46] transition hover:bg-[#e9f1e8]"
+              >
+                <User size={16} className="mr-2" />
+                Meu painel
+              </Link>
+              <button
+                onClick={() => logout()}
+                className="rounded-full border border-[#e2e7df] px-5 py-2.5 text-sm font-semibold text-[#245c46] transition hover:bg-[#fdf3f3]"
+              >
+                <LogOut size={16} className="mr-2" />
+                Sair
+              </button>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/login"
+                className="rounded-full px-5 py-2.5 text-sm font-semibold text-[#245c46] transition hover:bg-[#e9f1e8]"
+              >
+                Entrar
+              </Link>
+              <Link
+                href="/register"
+                className="rounded-full bg-[#245c46] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#194532]"
+              >
+                Criar conta
+              </Link>
+            </>
+          )}
         </div>
 
         <button
@@ -77,18 +104,39 @@ export default function Header() {
                 {link.label}
               </Link>
             ))}
-            <Link
-              href="/login"
-              className="text-sm font-semibold text-[#245c46]"
-            >
-              Entrar
-            </Link>
-            <Link
-              href="/register"
-              className="rounded-full bg-[#245c46] px-5 py-3 text-center text-sm font-semibold text-white"
-            >
-              Criar conta
-            </Link>
+            {isAuthenticated ? (
+              <>
+                <Link
+                  href="/dashboard"
+                  className="text-sm font-semibold text-[#245c46]"
+                >
+                  <User size={16} className="mr-2" />
+                  Meu painel
+                </Link>
+                <button
+                  onClick={() => logout()}
+                  className="mt-3 block w-full text-left rounded-full border border-[#e2e7df] px-5 py-3 text-sm font-semibold text-[#245c46] transition hover:bg-[#fdf3f3]"
+                >
+                  <LogOut size={16} className="mr-2" />
+                  Sair
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="text-sm font-semibold text-[#245c46]"
+                >
+                  Entrar
+                </Link>
+                <Link
+                  href="/register"
+                  className="mt-2 block w-full text-center rounded-full bg-[#245c46] px-5 py-3 text-sm font-semibold text-white"
+                >
+                  Criar conta
+                </Link>
+              </>
+            )}
           </div>
         </nav>
       )}

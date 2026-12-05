@@ -1,6 +1,9 @@
 
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowRight,
   Heart,
@@ -10,7 +13,9 @@ import {
   Users,
   PawPrint,
 } from "lucide-react";
-import { animals } from "@/data/animals";
+import { apiClient } from "@/lib/api/client";
+import type { Pet, PetsResponse } from "@/types/api";
+import { adaptPetsToAnimals } from "@/lib/api/pet-adapter";
 import AnimalCard from "@/components/animals/AnimalCard";
 import SectionHeading from "@/components/home/SectionHeading";
 
@@ -59,7 +64,43 @@ const benefits = [
   },
 ];
 
+function LoadingCard() {
+  return (
+    <div className="h-[360px] animate-pulse rounded-2xl border border-[#e9ebe5] bg-white" />
+  );
+}
+
 export default function HomePage() {
+  const [animals, setAnimals] = useState<ReturnType<typeof adaptPetsToAnimals>>(
+    []
+  );
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchAnimals = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await apiClient.get<PetsResponse>("/animals");
+      setAnimals(adaptPetsToAnimals(data.pets ?? []));
+    } catch (err: unknown) {
+      const apiErr = err as { status?: number; message?: string };
+      setError(
+        apiErr.message || "Não foi possível carregar os animais no momento."
+      );
+      setAnimals([]);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // FASE 36: data fetching client-side mantido nesta fase; a migração para
+    // React Query/SWR fica para a fase de qualidade (evita cascading renders).
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void fetchAnimals();
+  }, [fetchAnimals]);
+
   return (
     <>
       <section className="overflow-hidden">
@@ -173,9 +214,42 @@ export default function HomePage() {
           </div>
 
           <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {animals.map((animal) => (
-              <AnimalCard key={animal.id} animal={animal} />
-            ))}
+            {loading ? (
+              Array.from({ length: 4 }).map((_, index) => (
+                <div key={index} className="h-[360px] animate-pulse rounded-2xl border border-[#e9ebe5] bg-white" />
+              ))
+            ) : error ? (
+              <div className="col-span-full mt-6 rounded-2xl border border-[#f5c6c6] bg-[#fdf3f3] p-8 text-center">
+                <h2 className="text-lg font-bold text-[#8a1f1f]">{error}</h2>
+                <button
+                  type="button"
+                  onClick={() => void fetchAnimals()}
+                  className="mt-6 inline-flex items-center justify-center rounded-full bg-[#245c46] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#194532]"
+                >
+                  Tentar novamente
+                </button>
+              </div>
+            ) : animals.length === 0 ? (
+              <div className="col-span-full mt-6 rounded-2xl border border-[#e7eae3] bg-white p-8 text-center">
+                <h2 className="text-lg font-bold text-[#293b2f]">
+                  Nenhum animal encontrado no momento
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-[#778078]">
+                  Não há animais disponíveis para exibição no momento. Tente
+                  novamente mais tarde ou acesse a listagem completa.
+                </p>
+                <Link
+                  href="/animals"
+                  className="mt-6 inline-flex items-center justify-center rounded-full bg-[#245c46] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#194532]"
+                >
+                  Ver todos os animais
+                </Link>
+              </div>
+            ) : (
+              animals.map((animal) => (
+                <AnimalCard key={animal.id} animal={animal} />
+              ))
+            )}
           </div>
         </div>
       </section>

@@ -1,10 +1,6 @@
+"use client";
 
-import type { Metadata } from "next";
 import AuthPage from "@/components/ui/AuthPage";
-
-export const metadata: Metadata = {
-  title: "Recuperar senha",
-};
 
 export default function ForgotPasswordPage() {
   return (

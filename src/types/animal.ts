@@ -10,7 +10,7 @@ export type Animal = {
   breed: string;
   age: string;
   size: AnimalSize;
-  gender: "Macho" | "Fêmea";
+  gender: "Macho" | "Fêmea" | "Não informado";
   location: string;
   image: string;
   description: string;
